@@ -26,6 +26,7 @@ input,select,textarea{font:inherit;background:#222;color:white;border:1px solid 
 .product img{width:100%;height:145px;object-fit:cover;background:#292929}
 .product-body{padding:13px;display:flex;flex-direction:column;gap:8px;flex:1}
 .product h3{font-size:17px;margin:0}.product p{font-size:13px;color:var(--muted);margin:0;min-height:16px}
+.product-note{width:100%;min-height:68px;resize:vertical;font-size:13px;background:#151515;border:1px solid #555;border-radius:8px;padding:9px;color:#fff}
 .price{color:var(--yellow);font-weight:800;font-size:18px;margin-top:auto}
 .add{border:0;border-radius:8px;padding:11px;background:var(--yellow);color:#111;font-weight:800;cursor:pointer}
 .add:hover{filter:brightness(.92)}
@@ -113,14 +114,14 @@ function render(){
     html+='<h2 class="section-title">'+cat+'</h2><div class="products">';
     items.forEach(([name,price])=>{
       const key=cat+'|'+name;
-      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p><div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
+      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p>'+(cat==="Batata Recheada"?"<textarea class=\"product-note\" placeholder=\"Observações (opcional) — escreva aqui\"></textarea>":"")+'<div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
     });
     html+='</div>';
   });
   document.getElementById('menu').innerHTML=html||'<p>Nenhum produto encontrado.</p>';
-  document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>addItem(decodeURIComponent(button.dataset.add))));
+  document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{const note=button.closest('.product').querySelector('.product-note')?.value.trim()||'';addItem(decodeURIComponent(button.dataset.add),note)}));
 }
-function addItem(key){cart[key]=(cart[key]||0)+1;renderCart()}
+function addItem(key,note=''){const cartKey=key+'|'+note;cart[cartKey]=(cart[cartKey]||0)+1;renderCart()}
 function change(key,delta){cart[key]=(cart[key]||0)+delta;if(cart[key]<=0)delete cart[key];renderCart()}
 function renderCart(){
   const el=document.getElementById('cartItems');
@@ -132,8 +133,9 @@ function renderCart(){
     el.className='';
     el.innerHTML=keys.map(k=>{
       const [cat,name]=k.split('|');
+      const note=k.split('|').slice(2).join('|');
       const p=menus[cat].find(x=>x[0]===name)[1];
-      return '<div class="cart-row"><span>'+name+'<br><small>'+money(p)+' cada</small></span><div class="qty"><button data-key="'+encodeURIComponent(k)+'" data-delta="-1">−</button><b>'+cart[k]+'</b><button data-key="'+encodeURIComponent(k)+'" data-delta="1">+</button></div><b>'+money(p*cart[k])+'</b></div>';
+      return '<div class="cart-row"><span>'+name+(note?'<br><small>Obs.: '+note+'</small>':'')+'<br><small>'+money(p)+' cada</small></span><div class="qty"><button data-key="'+encodeURIComponent(k)+'" data-delta="-1">−</button><b>'+cart[k]+'</b><button data-key="'+encodeURIComponent(k)+'" data-delta="1">+</button></div><b>'+money(p*cart[k])+'</b></div>';
     }).join('');
     el.querySelectorAll('button[data-key]').forEach(button=>button.addEventListener('click',()=>change(decodeURIComponent(button.dataset.key),Number(button.dataset.delta))));
   }
@@ -156,10 +158,11 @@ function sendOrder(){
   let msg='Olá! Quero fazer um pedido na Marga Lanches.\n\nNome: '+name+'\nTipo: '+delivery+(delivery==='Entrega'?'\nEndereço: '+address:'')+'\n\n*Itens:*\n';
   keys.forEach(k=>{
     const [cat,item]=k.split('|');
+    const note=k.split('|').slice(2).join('|');
     const price=menus[cat].find(x=>x[0]===item)[1];
     const subtotal=price*cart[k];
     total+=subtotal;
-    msg+='• '+cart[k]+'x '+item+' — '+money(subtotal)+'\n';
+    msg+='• '+cart[k]+'x '+item+' — '+money(subtotal)+(note?'\n  Observações: '+note:'')+'\n';
   });
   msg+='\n*Total: '+money(total)+'*';
   if(notes)msg+='\nObservações: '+notes;
