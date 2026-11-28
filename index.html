@@ -61,6 +61,9 @@ footer{text-align:center;color:#888;padding:25px 10px;font-size:13px}
 <footer>Marga Lanches • Pedidos pelo WhatsApp</footer>
 <script>
 const WHATSAPP='5541984939173';
+const productImages={
+  'Batata Recheada|Strogonoff de carne':'https://i.postimg.cc/tJfwsH1F/batata-recheada-strog.jpg'
+};
 const images={
   'Batata Recheada':'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=80',
   'Batata Suíça':'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=80',
@@ -108,7 +111,7 @@ function render(){
     html+='<h2 class="section-title">'+cat+'</h2><div class="products">';
     items.forEach(([name,price])=>{
       const key=cat+'|'+name;
-      html+='<article class="product"><img src="'+(images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p><div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
+      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p><div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
     });
     html+='</div>';
   });
