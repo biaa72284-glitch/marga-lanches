@@ -114,14 +114,14 @@ function render(){
     html+='<h2 class="section-title">'+cat+'</h2><div class="products">';
     items.forEach(([name,price])=>{
       const key=cat+'|'+name;
-      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p>'+(cat==="Batata Recheada"?"<textarea class=\"product-note\" placeholder=\"Observações (opcional) — escreva aqui\"></textarea>":"")+'<div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
+      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p>'+(cat==="Batata Recheada"?"<textarea class=\"product-note\" placeholder=\"Observações (opcional) — escreva aqui\"></textarea>":"")+(cat==="Batata Suíça"&&name==="Suíça Carne Seca"?"<label class=\"extra-option\" style=\"font-size:13px\"><input type=\"checkbox\" class=\"extra-calabresa\" style=\"width:auto;margin-right:6px\">Adicionar calabresa (+R$ 5,00)</label>":"")+'<div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
     });
     html+='</div>';
   });
   document.getElementById('menu').innerHTML=html||'<p>Nenhum produto encontrado.</p>';
-  document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{const note=button.closest('.product').querySelector('.product-note')?.value.trim()||'';addItem(decodeURIComponent(button.dataset.add),note)}));
+  document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.product');const note=card.querySelector('.product-note')?.value.trim()||'';const extra=card.querySelector('.extra-calabresa')?.checked?5:0;addItem(decodeURIComponent(button.dataset.add),note,extra)}));
 }
-function addItem(key,note=''){const cartKey=key+'|'+note;cart[cartKey]=(cart[cartKey]||0)+1;renderCart()}
+function addItem(key,note='',extra=0){const cartKey=key+'|'+note+'|'+extra;cart[cartKey]=(cart[cartKey]||0)+1;renderCart()}
 function change(key,delta){cart[key]=(cart[key]||0)+delta;if(cart[key]<=0)delete cart[key];renderCart()}
 function renderCart(){
   const el=document.getElementById('cartItems');
@@ -132,16 +132,15 @@ function renderCart(){
   }else{
     el.className='';
     el.innerHTML=keys.map(k=>{
-      const [cat,name]=k.split('|');
-      const note=k.split('|').slice(2).join('|');
-      const p=menus[cat].find(x=>x[0]===name)[1];
-      return '<div class="cart-row"><span>'+name+(note?'<br><small>Obs.: '+note+'</small>':'')+'<br><small>'+money(p)+' cada</small></span><div class="qty"><button data-key="'+encodeURIComponent(k)+'" data-delta="-1">−</button><b>'+cart[k]+'</b><button data-key="'+encodeURIComponent(k)+'" data-delta="1">+</button></div><b>'+money(p*cart[k])+'</b></div>';
+      const [cat,name]=k.split('|');const parts=k.split('|');const note=parts.slice(2,-1).join('|');const extra=Number(parts[parts.length-1]||0);
+      const p=menus[cat].find(x=>x[0]===name)[1]+extra;
+      return '<div class="cart-row"><span>'+name+(extra?'<br><small>Adicional: calabresa (+R$ 5,00)</small>':'')+(note?'<br><small>Obs.: '+note+'</small>':'')+'<br><small>'+money(p)+' cada</small></span><div class="qty"><button data-key="'+encodeURIComponent(k)+'" data-delta="-1">−</button><b>'+cart[k]+'</b><button data-key="'+encodeURIComponent(k)+'" data-delta="1">+</button></div><b>'+money(p*cart[k])+'</b></div>';
     }).join('');
     el.querySelectorAll('button[data-key]').forEach(button=>button.addEventListener('click',()=>change(decodeURIComponent(button.dataset.key),Number(button.dataset.delta))));
   }
   const total=keys.reduce((sum,k)=>{
-    const [cat,name]=k.split('|');
-    return sum+menus[cat].find(x=>x[0]===name)[1]*cart[k];
+    const [cat,name]=k.split('|');const parts=k.split('|');const extra=Number(parts[parts.length-1]||0);
+    return sum+(menus[cat].find(x=>x[0]===name)[1]+extra)*cart[k];
   },0);
   document.getElementById('total').textContent=money(total);
 }
@@ -157,12 +156,11 @@ function sendOrder(){
   let total=0;
   let msg='Olá! Quero fazer um pedido na Marga Lanches.\n\nNome: '+name+'\nTipo: '+delivery+(delivery==='Entrega'?'\nEndereço: '+address:'')+'\n\n*Itens:*\n';
   keys.forEach(k=>{
-    const [cat,item]=k.split('|');
-    const note=k.split('|').slice(2).join('|');
-    const price=menus[cat].find(x=>x[0]===item)[1];
+    const [cat,item]=k.split('|');const parts=k.split('|');const note=parts.slice(2,-1).join('|');const extra=Number(parts[parts.length-1]||0);
+    const price=menus[cat].find(x=>x[0]===item)[1]+extra;
     const subtotal=price*cart[k];
     total+=subtotal;
-    msg+='• '+cart[k]+'x '+item+' — '+money(subtotal)+(note?'\n  Observações: '+note:'')+'\n';
+    msg+='• '+cart[k]+'x '+item+' — '+money(subtotal)+(extra?'\n  Adicional: calabresa (+R$ 5,00)':'')+(note?'\n  Observações: '+note:'')+'\n';
   });
   msg+='\n*Total: '+money(total)+'*';
   if(notes)msg+='\nObservações: '+notes;
