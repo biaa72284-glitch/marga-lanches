@@ -101,6 +101,7 @@ const menus={
 'Bebidas':[['Guaraná lata 350 ml',7],['Sukita Laranja lata 350 ml',7],['Pepsi lata 350 ml',7],['Coca-Cola lata 310 ml',7],['Coca-Cola Zero lata',7],['Amstel 350 ml',7],['Brahma lata',7],['Del Valle Uva 1 L',12],['Del Valle Laranja 1 L',12],['Sukita Laranja 2 L',13],['Sukita Uva 2 L',13],['Cini Framboesa 2 L',12],['Cini Laranja 2 L',12],['Coca-Cola 2,5 L',19],['Água com gás',6],['Água sem gás',5],['Coca Zero 2 L',17],['Sukita Uva lata',7],['Cini 2 L',12],['Coca-Cola 2 L',17]]
 };
 let cart={};let active='Todas';
+const extraCost=extras=>extras.reduce((sum,item)=>sum+(item==="Alcatra"?10:5),0);
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const categories=Object.keys(menus);
 function setup(){const nav=document.getElementById('categories'),sel=document.getElementById('categorySelect');nav.innerHTML='<button class="cat active" data-cat="Todas">Todas</button>'+categories.map(c=>'<button class="cat" data-cat="'+c+'">'+c+'</button>').join('');categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});nav.addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(b)setCategory(b.dataset.cat)});sel.addEventListener('change',e=>setCategory(e.target.value));document.getElementById('search').addEventListener('input',render);render()}
@@ -115,7 +116,7 @@ function render(){
     html+='<h2 class="section-title">'+cat+'</h2><div class="products">';
     items.forEach(([name,price])=>{
       const key=cat+'|'+name;
-      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p>'+((cat==="Batata Recheada"||(cat==="Batata Suíça"&&name==="Suíça Strogonoff de Camarão"))?"<textarea class=\"product-note\" placeholder=\"Observações (opcional) — escreva aqui\"></textarea>":"")+(cat==="Batata Suíça"&&(name==="Suíça Carne Seca"||name==="Suíça Camarão"||name==="Suíça Strogonoff de Carne"||name==="Suíça Strogonoff de Frango")?"<div class=\"extra-options\"><p>Adicionais (+R$ 5,00 cada):</p><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Calabresa\"> Calabresa</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Frango\"> Frango</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Palmito\"> Palmito</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Bacon\"> Bacon</label></div>":"")+'<div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
+      html+='<article class="product"><img src="'+(productImages[key]||images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p>'+((cat==="Batata Recheada"||(cat==="Batata Suíça"&&name==="Suíça Strogonoff de Camarão"))?"<textarea class=\"product-note\" placeholder=\"Observações (opcional) — escreva aqui\"></textarea>":"")+(cat==="Batata Suíça"&&(name==="Suíça Carne Seca"||name==="Suíça Camarão"||name==="Suíça Strogonoff de Carne"||name==="Suíça Strogonoff de Frango"||name==="Suíça Calabresa")?"<div class=\"extra-options\"><p>Adicionais:</p><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Calabresa\"> Calabresa (+R$ 5,00)</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Frango\"> Frango (+R$ 5,00)</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Palmito\"> Palmito (+R$ 5,00)</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Bacon\"> Bacon (+R$ 5,00)</label><label><input type=\"checkbox\" class=\"extra-choice\" value=\"Alcatra\"> Alcatra (+R$ 10,00)</label></div>":"")+'<div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
     });
     html+='</div>';
   });
@@ -134,14 +135,14 @@ function renderCart(){
     el.className='';
     el.innerHTML=keys.map(k=>{
       const [cat,name]=k.split('|');const parts=k.split('|');const note=parts.slice(2,-1).join('|');const extras=parts[parts.length-1]?parts[parts.length-1].split(','):[];
-      const p=menus[cat].find(x=>x[0]===name)[1]+extras.length*5;
-      return '<div class="cart-row"><span>'+name+(extras.length?'<br><small>Adicionais: '+extras.join(', ')+' (+ '+money(extras.length*5)+')</small>':'')+(note?'<br><small>Obs.: '+note+'</small>':'')+'<br><small>'+money(p)+' cada</small></span><div class="qty"><button data-key="'+encodeURIComponent(k)+'" data-delta="-1">−</button><b>'+cart[k]+'</b><button data-key="'+encodeURIComponent(k)+'" data-delta="1">+</button></div><b>'+money(p*cart[k])+'</b></div>';
+      const p=menus[cat].find(x=>x[0]===name)[1]+extraCost(extras);
+      return '<div class="cart-row"><span>'+name+(extras.length?'<br><small>Adicionais: '+extras.join(', ')+' (+ '+money(extraCost(extras))+')</small>':'')+(note?'<br><small>Obs.: '+note+'</small>':'')+'<br><small>'+money(p)+' cada</small></span><div class="qty"><button data-key="'+encodeURIComponent(k)+'" data-delta="-1">−</button><b>'+cart[k]+'</b><button data-key="'+encodeURIComponent(k)+'" data-delta="1">+</button></div><b>'+money(p*cart[k])+'</b></div>';
     }).join('');
     el.querySelectorAll('button[data-key]').forEach(button=>button.addEventListener('click',()=>change(decodeURIComponent(button.dataset.key),Number(button.dataset.delta))));
   }
   const total=keys.reduce((sum,k)=>{
     const [cat,name]=k.split('|');const parts=k.split('|');const extras=parts[parts.length-1]?parts[parts.length-1].split(','):[];
-    return sum+(menus[cat].find(x=>x[0]===name)[1]+extras.length*5)*cart[k];
+    return sum+(menus[cat].find(x=>x[0]===name)[1]+extraCost(extras))*cart[k];
   },0);
   document.getElementById('total').textContent=money(total);
 }
@@ -158,10 +159,10 @@ function sendOrder(){
   let msg='Olá! Quero fazer um pedido na Marga Lanches.\n\nNome: '+name+'\nTipo: '+delivery+(delivery==='Entrega'?'\nEndereço: '+address:'')+'\n\n*Itens:*\n';
   keys.forEach(k=>{
     const [cat,item]=k.split('|');const parts=k.split('|');const note=parts.slice(2,-1).join('|');const extras=parts[parts.length-1]?parts[parts.length-1].split(','):[];
-    const price=menus[cat].find(x=>x[0]===item)[1]+extras.length*5;
+    const price=menus[cat].find(x=>x[0]===item)[1]+extraCost(extras);
     const subtotal=price*cart[k];
     total+=subtotal;
-    msg+='• '+cart[k]+'x '+item+' — '+money(subtotal)+(extras.length?'\n  Adicionais: '+extras.join(', ')+' (+ '+money(extras.length*5)+')':'')+(note?'\n  Observações: '+note:'')+'\n';
+    msg+='• '+cart[k]+'x '+item+' — '+money(subtotal)+(extras.length?'\n  Adicionais: '+extras.join(', ')+' (+ '+money(extraCost(extras))+')':'')+(note?'\n  Observações: '+note:'')+'\n';
   });
   msg+='\n*Total: '+money(total)+'*';
   if(notes)msg+='\nObservações: '+notes;
