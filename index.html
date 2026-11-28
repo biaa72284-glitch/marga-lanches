@@ -61,7 +61,22 @@ footer{text-align:center;color:#888;padding:25px 10px;font-size:13px}
 <footer>Marga Lanches • Pedidos pelo WhatsApp</footer>
 <script>
 const WHATSAPP='5541984939173';
-const image='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=75';
+const images={
+  'Batata Recheada':'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=80',
+  'Batata Suíça':'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=700&q=80',
+  'Combo Família':'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80',
+  'Macarrão na Chapa':'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=80',
+  'Porções':'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=80',
+  'Jantinhas':'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80',
+  'Lanche Aberto':'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=700&q=80',
+  'Lanche Fechado':'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80',
+  'Cachorro Quente':'https://images.unsplash.com/photo-1612392062631-94dd858cba88?auto=format&fit=crop&w=700&q=80',
+  'Pastel':'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=700&q=80',
+  'Panquecas':'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=700&q=80',
+  'Tapioca':'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=700&q=80',
+  'Açaí':'https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=700&q=80',
+  'Bebidas':'https://images.unsplash.com/photo-1532634896-26909d0d4b8f?auto=format&fit=crop&w=700&q=80'
+};
 const menus={
 'Batata Recheada':[['Strogonoff de carne',30],['Strogonoff de frango',25],['Camarão',33]],
 'Batata Suíça':[['Suíça Carne Seca',50],['Suíça Strogonoff de Camarão',50],['Suíça Camarão',50],['Suíça Strogonoff de Carne',48],['Suíça Strogonoff de Frango',45],['Suíça Calabresa',33],['Suíça Frango',35],['Suíça Bacon',40]],
@@ -93,7 +108,7 @@ function render(){
     html+='<h2 class="section-title">'+cat+'</h2><div class="products">';
     items.forEach(([name,price])=>{
       const key=cat+'|'+name;
-      html+='<article class="product"><img src="'+image+'" alt="Imagem ilustrativa de '+name+'" loading="lazy"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p><div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
+      html+='<article class="product"><img src="'+(images[cat]||images['Lanche Fechado'])+'" alt="Imagem ilustrativa de '+cat+'" loading="lazy" onerror="this.style.display=\'none\'"><div class="product-body"><h3>'+name+'</h3><p>Imagem ilustrativa</p><div class="price">'+money(price)+'</div><button class="add" data-add="'+encodeURIComponent(key)+'">Adicionar ao pedido</button></div></article>';
     });
     html+='</div>';
   });
